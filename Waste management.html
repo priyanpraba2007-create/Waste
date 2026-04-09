@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>தமிழ்நாடு கிராமக் குப்பை உதவியாளர்</title>
+<meta name="gemini-api-key" content="AIzaSyBicW1AUoqhd-npD_7DLa4DDeD_NykeMzM">
+<style>
+  :root {
+    --bg: #f5f7f6;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #606c7a;
+    --primary: #156064; /* Government teal */
+    --primary-600: #0f474a;
+    --accent-saffron: #ff9933;
+    --accent-white: #ffffff;
+    --accent-green: #138808;
+    --success: #0f8b6f;
+    --danger: #b91c1c;
+    --border: #e5e7eb;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, Noto Sans, "Tamil Sangam MN", "Latha", sans-serif;
+    height: 100%;
+  }
+  .app {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 100dvh;
+    box-sizing: border-box;
+  }
+  .gov-bar {
+    height: 4px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .gov-bar .saffron { background: var(--accent-saffron); }
+  .gov-bar .white { background: var(--accent-white); }
+  .gov-bar .green { background: var(--accent-green); }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .title-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--primary);
+    background:
+      radial-gradient(circle at 50% 55%, rgba(21,96,100,0.15) 0 24%, transparent 25%),
+      radial-gradient(circle at 60% 40%, rgba(21,96,100,0.2) 0 16%, transparent 17%),
+      #fff;
+  }
+  h1 {
+    font-size: 18px;
+    margin: 0;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+  }
+  .brand .gov-name { font-size: 12px; color: var(--muted); }
+  .brand .app-name { font-size: 18px; font-weight: 700; color: var(--primary-600); }
+  .lang-select { margin-left: auto; }
+  .lang-select select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: #fff; }
+  .settings-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  label { font-size: 12px; color: var(--muted); }
+  input[type="text"], input[type="password"], input[type="file"], select {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    outline: none;
+    font-size: 14px;
+    background: #fff;
+  }
+  .btn {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn.primary:hover { background: var(--primary-600); }
+  .btn.ghost { background: #fff; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .quick-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .quick-actions .btn { font-weight: 500; }
+  .layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+  }
+  .chat-card, .schedule-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  .chat-header, .schedule-header { padding: 12px; border-bottom: 1px solid var(--border); }
+  .chat-body {
+    padding: 12px;
+    height: 52dvh;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msg { display: flex; gap: 8px; }
+  .msg.user { justify-content: flex-end; }
+  .bubble {
+    max-width: 80%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #fff;
+    white-space: pre-wrap;
+  }
+  .msg.user .bubble { background: #ecf3ff; border-color: #d6e3ff; }
+  .msg.bot .bubble { background: #f8fafc; }
+  .chat-input {
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .inline {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .note { font-size: 12px; color: var(--muted); }
+  .schedule-card { min-height: 52dvh; }
+  .schedule-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .pill { display: inline-flex; padding: 6px 10px; background: #f3f4f6; border-radius: 999px; font-size: 12px; }
+  .hidden { display: none; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .chat-body { height: 48dvh; }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <div class="gov-bar"><div class="saffron"></div><div class="white"></div><div class="green"></div></div>
+    <header>
+      <div class="title">
+        <div class="title-logo" aria-hidden="true"></div>
+        <div class="brand">
+          <span class="gov-name" id="govName">Government of Tamil Nadu</span>
+          <span class="app-name" id="appTitle">தமிழ்நாடு கிராமக் குப்பை உதவியாளர்</span>
+        </div>
+      </div>
+      <div class="lang-select">
+        <label for="lang" class="visually-hidden"></label>
+        <select id="lang">
+          <option value="ta">தமிழ்</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </header>
+
+    <section class="settings-card" aria-label="Settings">
+      <div class="row">
+        <div class="field">
+          <label for="district" id="labelDistrict">மாவட்டம் (District)</label>
+          <input id="district" type="text" placeholder="உ.து., திருவள்ளூர்">
+        </div>
+        <div class="field">
+          <label for="city" id="labelCity">ஊர் / நகரம் (Town/City)</label>
+          <input id="city" type="text" placeholder="உ.து., பொன்னேரி">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="ward" id="labelWard">வார்டு / கிராமம் (Ward/Village)</label>
+          <input id="ward" type="text" placeholder="உ.து., வார்டு 3 / ஆத்தூர்">
+        </div>
+        <div class="field" style="align-self:end;">
+          <button id="saveLocation" class="btn" data-i18n="saveLocation">Save Location</button>
+        </div>
+      </div>
+      <div class="quick-actions" aria-label="Quick actions">
+        <button id="qaPlastic" class="btn ghost">பிளாஸ்டிக்</button>
+        <button id="qaOrganic" class="btn ghost">உயிரியல்</button>
+        <button id="qaGlass" class="btn ghost">கண்ணாடி</button>
+        <button id="qaEwaste" class="btn ghost">E-waste</button>
+        <button id="qaChemical" class="btn ghost">ரசாயனம்</button>
+        <button id="qaSchedule" class="btn ghost">எடுத்துச் செல்லும் நாள்</button>
+      </div>
+      <div class="inline note">
+        <span id="noteUpload">குறிப்பு: படங்களை நேரடியாகப் பதிவேற்று (கேமரா பயன்பாடு இல்லை).</span>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="chat-card" aria-label="Chat">
+        <div class="chat-header">
+          <div class="inline">
+            <strong id="chatTitle">அரட்டை</strong>
+            <span class="pill" id="locPill">இடம் அமைக்கப்படவில்லை</span>
+          </div>
+        </div>
+        <div id="messages" class="chat-body" role="log" aria-live="polite"></div>
+        <div class="chat-input">
+          <input id="userInput" type="text" placeholder="உங்கள் கேள்வியை உள்ளிடுங்கள்...">
+          <div class="inline">
+            <input id="imageInput" type="file" accept="image/*">
+            <button id="analyzeBtn" class="btn">படத்தை ஆய்வு</button>
+            <button id="sendBtn" class="btn primary">அனுப்பு</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="schedule-card" aria-label="Pickup schedule">
+        <div class="schedule-header"><strong id="scheduleTitle">குப்பை எடுக்கும் அட்டவணை</strong></div>
+        <div class="schedule-body">
+          <div id="scheduleView">இடத்தைச் சேமிக்கவும்; அட்டவணை இங்கே காணப்படும்.</div>
+          <div class="note" id="scheduleNote">தகவல் ஊர்/பஞ்சாயத்து அடிப்படையில் மாறலாம். சரியாக இல்லையெனில் உள்ளூர் நிர்வாகத்துடன் உறுதிப் படுத்தவும்.</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+  const els = {
+    lang: document.getElementById('lang'),
+    govName: document.getElementById('govName'),
+    appTitle: document.getElementById('appTitle'),
+    chatTitle: document.getElementById('chatTitle'),
+    noteUpload: document.getElementById('noteUpload'),
+    scheduleTitle: document.getElementById('scheduleTitle'),
+    scheduleNote: document.getElementById('scheduleNote'),
+    qaPlastic: document.getElementById('qaPlastic'),
+    qaOrganic: document.getElementById('qaOrganic'),
+    qaGlass: document.getElementById('qaGlass'),
+    qaEwaste: document.getElementById('qaEwaste'),
+    qaChemical: document.getElementById('qaChemical'),
+    qaSchedule: document.getElementById('qaSchedule'),
+    district: document.getElementById('district'),
+    city: document.getElementById('city'),
+    ward: document.getElementById('ward'),
+    saveLocation: document.getElementById('saveLocation'),
+    locPill: document.getElementById('locPill'),
+    messages: document.getElementById('messages'),
+    userInput: document.getElementById('userInput'),
+    sendBtn: document.getElementById('sendBtn'),
+    imageInput: document.getElementById('imageInput'),
+    analyzeBtn: document.getElementById('analyzeBtn'),
+    scheduleView: document.getElementById('scheduleView')
+  };
+
+  const I18N = {
+    ta: {
+      govName: 'தமிழ்நாடு அரசு',
+      appTitle: 'தமிழ்நாடு கிராமக் குப்பை உதவியாளர்',
+      chatTitle: 'அரட்டை',
+      labelDistrict: 'மாவட்டம் (District)',
+      labelCity: 'ஊர் / நகரம் (Town/City)',
+      labelWard: 'வார்டு / கிராமம் (Ward/Village)',
+      saveLocation: 'இடம் சேமி',
+      uploadNote: 'குறிப்பு: படங்களை நேரடியாகப் பதிவேற்று (கேமரா பயன்பாடு இல்லை).',
+      locUnset: 'இடம் அமைக்கப்படவில்லை',
+      scheduleTitle: 'குப்பை எடுக்கும் அட்டவணை',
+      scheduleEmpty: 'இடத்தைச் சேமிக்கவும்; அட்டவணை இங்கே காணப்படும்.',
+      scheduleNote: 'தகவல் ஊர்/பஞ்சாயத்து அடிப்படையில் மாறலாம். சரியாக இல்லையெனில் உள்ளூர் நிர்வாகத்துடன் உறுதிப் படுத்தவும்.',
+      inputPlaceholder: 'உங்கள் கேள்வியை உள்ளிடுங்கள்...',
+      btnAnalyze: 'படத்தை ஆய்வு',
+      btnSend: 'அனுப்பு',
+      qa: {
+        plastic: { label: 'பிளாஸ்டிக்', query: 'பிளாஸ்டிக் குப்பையை எப்படி சுத்தமாக நிர்வகிப்பது?' },
+        organic: { label: 'உயிரியல்', query: 'உயிரியல் (Organic) குப்பையை எப்படித் டிச்போஸ் செய்வது?' },
+        glass: { label: 'கண்ணாடி', query: 'கண்ணாடி குப்பையை எப்படிச் செய்ய வேண்டும்?' },
+        ewaste: { label: 'E-waste', query: 'மின்கழிவு (E-waste) எங்கே ஒப்படைப்பு?' },
+        chemical: { label: 'ரசாயனம்', query: 'மருந்து / ரசாயனக் கழிவுகளை பாதுகாப்பாக எப்படிச் செய்யலாம்?' },
+        schedule: { label: 'எடுத்துச் செல்லும் நாள்', query: 'என் ஊரில் குப்பை எடுத்துச் செல்லும் அட்டவணை என்ன?' }
+      },
+      welcome: 'வணக்கம்! உங்கள் குப்பை தொடர்பான கேள்விகளைத் தமிழில் கேளுங்கள்.',
+      needImage: 'படத்தைத் தேர்வு செய்யவும்.',
+      scheduleUpdated: 'உங்கள் இடத்தின் அட்டவணையை வலது பக்கத்தில் புதுப்பித்துள்ளேன். கூடுதலான விவரம் கீழே.',
+      apiKeyMissing: 'API key தேவை',
+      apiError: 'API பிழை: '
+    },
+    en: {
+      govName: 'Government of Tamil Nadu',
+      appTitle: 'Tamil Nadu Rural Waste Assistant',
+      chatTitle: 'Chat',
+      labelDistrict: 'District',
+      labelCity: 'Town/City',
+      labelWard: 'Ward/Village',
+      saveLocation: 'Save Location',
+      uploadNote: 'Note: Upload images directly (camera not used).',
+      locUnset: 'Location not set',
+      scheduleTitle: 'Waste Pickup Schedule',
+      scheduleEmpty: 'Save your location to see the schedule here.',
+      scheduleNote: 'Info may vary by local body. Verify with local authorities.',
+      inputPlaceholder: 'Type your question...',
+      btnAnalyze: 'Analyze Image',
+      btnSend: 'Send',
+      qa: {
+        plastic: { label: 'Plastic', query: 'How to safely dispose of plastic waste?' },
+        organic: { label: 'Organic', query: 'How to dispose of organic waste?' },
+        glass: { label: 'Glass', query: 'How should glass waste be handled?' },
+        ewaste: { label: 'E-waste', query: 'Where to hand over electronic waste (E-waste)?' },
+        chemical: { label: 'Chemical', query: 'How to safely dispose of medicine/chemical waste?' },
+        schedule: { label: 'Pickup Schedule', query: 'What is the garbage pickup schedule in my area?' }
+      },
+      welcome: 'Welcome! Ask your waste-related questions.',
+      needImage: 'Please select an image.',
+      scheduleUpdated: 'Updated the schedule on the right for your location. Details below.',
+      apiKeyMissing: 'API key required',
+      apiError: 'API error: '
+    }
+  };
+
+  function getLang() {
+    return localStorage.getItem('lang') || 'ta';
+  }
+  function setLang(l) {
+    localStorage.setItem('lang', l);
+    document.documentElement.lang = l;
+  }
+
+  function t(key) {
+    const lang = getLang();
+    return key.split('.').reduce((o, k) => (o ? o[k] : undefined), I18N[lang]);
+  }
+
+  const SCHEDULE_DATA = {
+    "திருவள்ளூர்": {
+      "பொன்னேரி": {
+        "default": ["திங்கள் - கலவை இல்லாத உலோக/பிளாஸ்டிக்", "புதன் - உயிரியல்", "வெள்ளி - கண்ணாடி/E-waste"]
+      }
+    },
+    "செங்கல்பட்டு": {
+      "மர்மலபுரம்": {
+        "default": ["செவ்வாய் - உயிரியல்", "வியாழன் - உலோக/பிளாஸ்டிக்", "சனி - கண்ணாடி/E-waste"]
+      }
+    },
+    "மாதிரி": {
+      "மாதிரி ஊர்": {
+        "வார்டு 1": ["திங்கள் - உயிரியல்", "புதன் - உலோக/காகிதம்"],
+        "default": ["செவ்வாய் - கலவை இல்லாத உலோக/பிளாஸ்டிக்", "வெள்ளி - உயிரியல்"]
+      }
+    }
+  };
+
+  function saveLocal(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+  }
+  function loadLocal(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch { return fallback; }
+  }
+
+  function getApiKey() {
+    if (window.GEMINI_API_KEY) return window.GEMINI_API_KEY;
+    const meta = document.querySelector('meta[name="gemini-api-key"]');
+    return (meta && meta.getAttribute('content')) || '';
+  }
+
+  function getLocation() {
+    return loadLocal('location', { district: '', city: '', ward: '' });
+  }
+
+  function setLocationPill() {
+    const { district, city, ward } = getLocation();
+    if (!district && !city) {
+      els.locPill.textContent = t('locUnset');
+      return;
+    }
+    const parts = [district, city, ward].filter(Boolean).join(' • ');
+    els.locPill.textContent = parts || t('locUnset');
+  }
+
+  function renderSchedule() {
+    const { district, city, ward } = getLocation();
+    if (!district || !city) {
+      els.scheduleView.textContent = t('scheduleEmpty');
+      return;
+    }
+    const d = SCHEDULE_DATA[district]?.[city];
+    const items = (d && (d[ward] || d['default'])) || null;
+    if (!items) {
+      els.scheduleView.innerHTML = '<div>' + t('scheduleNote') + '</div>';
+      return;
+    }
+    els.scheduleView.innerHTML = '<ul>' + items.map(i => '<li>' + i + '</li>').join('') + '</ul>';
+  }
+
+  function appendMessage(role, text) {
+    const container = document.createElement('div');
+    container.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text;
+    container.appendChild(bubble);
+    els.messages.appendChild(container);
+    els.messages.scrollTop = els.messages.scrollHeight;
+  }
+
+  function buildSystemPrompt() {
+    const { district, city, ward } = getLocation();
+    const lang = getLang();
+    const locationText = `District=${district||''}, City=${city||''}, Ward=${ward||''}`;
+    if (lang === 'en') {
+      return (
+        'You are a waste management assistant tailored for rural/urban Tamil Nadu. ' +
+        'Identify the material mentioned by the user and give safe, locally compliant disposal guidance in clear steps. ' +
+        'Differentiate plastic, organic, glass, paper, metal, e-waste, medicine/chemical, and biomedical waste. ' +
+        'Recommend reuse/recycle/composting where applicable. ' +
+        'User location: ' + locationText + '. ' +
+        'If pickup schedule is asked, show any known local pattern and remind to verify with local body.'
+      );
+    }
+    return (
+      'நீங்கள் தமிழ்நாட்டின் கிராம/நகர உள்ளூர் சூழலுக்கேற்ற குப்பை நிர்வகிப்பு உதவியாளர். ' +
+      'பயனர் கேட்ட பொருளை தவறாமல் அடையாளம் கண்டு, பாதுகாப்பான மற்றும் உள்ளூர் விதிமுறைகளுக்கு இணையான டிஸ்போசல் வழிமுறைகளை தமிழில், தெளிவான படிகளாக சொல்லுங்கள். ' +
+      'ப்ளாஸ்டிக், உயிரியல், கண்ணாடி, காகிதம், உலோக, E-waste, மருந்து/ரசாயனம், மருத்துவக் கழிவு ஆகியவற்றை வேறுபடுத்திக் கூறுங்கள். ' +
+      'சாத்தியமான இடங்களில் மீள் பயன்பாடு/மறுசுழற்சி/கம்போஸ்டிங் பரிந்துரைகளைச் சேர்க்கவும். ' +
+      'பயனர் இடம்: மாவட்டம்=' + (district||'') + ', ஊர்/நகரம்=' + (city||'') + ', வார்டு/கிராமம்=' + (ward||'') + '. ' +
+      'அட்டவணை கேட்டால், உங்களிடம் உள்ள உள்ளூர் அறிவினை மட்டும் அல்லாது பொதுவான நடைமுறை உதாரணங்களைத் தரவும்; உள்ளூர் நிர்வாகத்துடன் உறுதிப்படுத்துமாறும் கூறவும்.'
+    );
+  }
+
+  async function callGeminiText(userText) {
+    const apiKey = getApiKey();
+    if (!apiKey) throw new Error(t('apiKeyMissing'));
+    const system = buildSystemPrompt();
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
+    const body = {
+      contents: [
+        { role: 'user', parts: [{ text: system + (getLang()==='en' ? ('\n\nQuestion: ' + userText + '\nAnswer in English only.') : ('\n\nகேள்வி: ' + userText + '\nதமிழில் மட்டும் பதிலளிக்கவும்.')) }] }
+      ],
+      generationConfig: { temperature: 0.4, topP: 0.9, maxOutputTokens: 512 }
+    };
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error(t('apiError') + res.status);
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || 'பதில் கிடைக்கவில்லை.';
+    return text;
+  }
+
+  async function callGeminiVision(file) {
+    const apiKey = getApiKey();
+    if (!apiKey) throw new Error(t('apiKeyMissing'));
+    const system = buildSystemPrompt();
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
+    const base64 = await fileToBase64(file);
+    const mimeType = file.type || 'image/jpeg';
+    const body = {
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { text: system + (getLang()==='en' ? '\n\nIdentify the waste in this image and provide safe disposal guidance in English.' : '\n\nஇந்த படத்தில் காணப்படும் கழிவுப் பொருளை அடையாளம் கண்டு, அதை பாதுகாப்பாக எப்படித் டிஸ்போஸ் செய்வது என்று தமிழில் கூறுங்கள்.') },
+            { inline_data: { mime_type: mimeType, data: base64 } }
+          ]
+        }
+      ],
+      generationConfig: { temperature: 0.25, maxOutputTokens: 512 }
+    };
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error(t('apiError') + res.status);
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || 'பதில் கிடைக்கவில்லை.';
+    return text;
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result || '';
+        const base64 = String(result).split(',')[1] || '';
+        resolve(base64);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function maybeAnswerScheduleInline(text) {
+    const l = text.toLowerCase();
+    if (l.includes('அட்டவணை') || l.includes('எடுத்துச் செல்ல') || l.includes('pickup') || l.includes('schedule')) {
+      renderSchedule();
+      return true;
+    }
+    return false;
+  }
+
+  async function onSend() {
+    const text = els.userInput.value.trim();
+    if (!text) return;
+    els.userInput.value = '';
+    appendMessage('user', text);
+    if (maybeAnswerScheduleInline(text)) {
+      appendMessage('bot', t('scheduleUpdated'));
+    }
+    try {
+      els.sendBtn.disabled = true;
+      const reply = await callGeminiText(text);
+      appendMessage('bot', reply);
+    } catch (e) {
+      appendMessage('bot', (e.message || e));
+    } finally {
+      els.sendBtn.disabled = false;
+    }
+  }
+
+  async function onAnalyze() {
+    const file = els.imageInput.files && els.imageInput.files[0];
+    if (!file) { appendMessage('bot', t('needImage')); return; }
+    appendMessage('user', (getLang()==='en' ? 'Image uploaded: ' : 'படம் பதிவேற்றப்பட்டது: ') + (file.name || 'image'));
+    try {
+      els.analyzeBtn.disabled = true;
+      const reply = await callGeminiVision(file);
+      appendMessage('bot', reply);
+    } catch (e) {
+      appendMessage('bot', (e.message || e));
+    } finally {
+      els.analyzeBtn.disabled = false;
+    }
+  }
+
+  function attachEvents() {
+    els.lang.addEventListener('change', () => {
+      setLang(els.lang.value);
+      applyI18n();
+    });
+    els.saveLocation.addEventListener('click', () => {
+      const loc = { district: els.district.value.trim(), city: els.city.value.trim(), ward: els.ward.value.trim() };
+      saveLocal('location', loc);
+      setLocationPill();
+      renderSchedule();
+      appendMessage('bot', getLang()==='en' ? 'Location saved. Schedule updated.' : 'இடம் சேமிக்கப்பட்டது. அட்டவணை புதுப்பிக்கப்பட்டது.');
+    });
+    els.sendBtn.addEventListener('click', onSend);
+    els.userInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') onSend(); });
+    els.analyzeBtn.addEventListener('click', onAnalyze);
+    const qaMap = [
+      { el: els.qaPlastic, key: 'qa.plastic' },
+      { el: els.qaOrganic, key: 'qa.organic' },
+      { el: els.qaGlass, key: 'qa.glass' },
+      { el: els.qaEwaste, key: 'qa.ewaste' },
+      { el: els.qaChemical, key: 'qa.chemical' },
+      { el: els.qaSchedule, key: 'qa.schedule' }
+    ];
+    qaMap.forEach(({ el, key }) => {
+      el.addEventListener('click', () => {
+        els.userInput.value = t(key + '.query') || '';
+        onSend();
+      });
+    });
+  }
+
+  function applyI18n() {
+    const lang = getLang();
+    els.govName.textContent = t('govName');
+    els.appTitle.textContent = t('appTitle');
+    els.chatTitle.textContent = t('chatTitle');
+    document.getElementById('labelDistrict').textContent = t('labelDistrict');
+    document.getElementById('labelCity').textContent = t('labelCity');
+    document.getElementById('labelWard').textContent = t('labelWard');
+    els.saveLocation.textContent = t('saveLocation');
+    els.noteUpload.textContent = t('uploadNote');
+    els.scheduleTitle.textContent = t('scheduleTitle');
+    els.scheduleNote.textContent = t('scheduleNote');
+    els.userInput.placeholder = t('inputPlaceholder');
+    els.analyzeBtn.textContent = t('btnAnalyze');
+    els.sendBtn.textContent = t('btnSend');
+    els.qaPlastic.textContent = t('qa.plastic.label');
+    els.qaOrganic.textContent = t('qa.organic.label');
+    els.qaGlass.textContent = t('qa.glass.label');
+    els.qaEwaste.textContent = t('qa.ewaste.label');
+    els.qaChemical.textContent = t('qa.chemical.label');
+    els.qaSchedule.textContent = t('qa.schedule.label');
+    document.documentElement.lang = lang;
+    setLocationPill();
+    renderSchedule();
+  }
+
+  function hydrate() {
+    const lang = getLang();
+    els.lang.value = lang;
+    applyI18n();
+    const loc = getLocation();
+    els.district.value = loc.district || '';
+    els.city.value = loc.city || '';
+    els.ward.value = loc.ward || '';
+    setLocationPill();
+    renderSchedule();
+    appendMessage('bot', t('welcome'));
+  }
+
+  attachEvents();
+  hydrate();
+</script>
+</body>
+</html>
+
+
+
